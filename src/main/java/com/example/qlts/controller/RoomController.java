@@ -1,58 +1,51 @@
 package com.example.qlts.controller;
 
-import com.example.qlts.entity.Room;
-import com.example.qlts.repository.RoomRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.qlts.dto.RoomRequest;
+import com.example.qlts.dto.RoomResponse;
+import com.example.qlts.service.RoomService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * REST controller exposing CRUD endpoints for meeting rooms.
+ */
 @RestController
 @RequestMapping("/api/rooms")
 @CrossOrigin(origins = "*")
 public class RoomController {
 
-    @Autowired
-    private RoomRepository roomRepository;
+    private final RoomService roomService;
 
-    // 1. THÊM MỚI (POST): http://localhost:8080/api/rooms
+    public RoomController(RoomService roomService) {
+        this.roomService = roomService;
+    }
+
     @PostMapping
-    public Room createRoom(@RequestBody Room room) {
-        return roomRepository.save(room);
+    public ResponseEntity<RoomResponse> createRoom(@Valid @RequestBody RoomRequest request) {
+        return ResponseEntity.ok(roomService.createRoom(request));
     }
 
-    // 2. XEM TẤT CẢ (GET): http://localhost:8080/api/rooms
     @GetMapping
-    public List<Room> getAllRooms() {
-        return roomRepository.findAll();
+    public ResponseEntity<List<RoomResponse>> getAllRooms() {
+        return ResponseEntity.ok(roomService.getAllRooms());
     }
 
-    // 3. XEM CHI TIẾT THEO ID (GET): http://localhost:8080/api/rooms/{id}
     @GetMapping("/{id}")
-    public Room getRoomById(@PathVariable Long id) {
-        return roomRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy phòng có ID: " + id));
+    public ResponseEntity<RoomResponse> getRoomById(@PathVariable Long id) {
+        return ResponseEntity.ok(roomService.getRoomById(id));
     }
 
-    // 4. CẬP NHẬT (PUT): http://localhost:8080/api/rooms/{id}
     @PutMapping("/{id}")
-    public Room updateRoom(@PathVariable Long id, @RequestBody Room roomDetails) {
-        Room room = roomRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy phòng có ID: " + id));
-
-        room.setName(roomDetails.getName());
-        room.setCapacity(roomDetails.getCapacity());
-        room.setLocation(roomDetails.getLocation());
-
-        return roomRepository.save(room);
+    public ResponseEntity<RoomResponse> updateRoom(@PathVariable Long id, @Valid @RequestBody RoomRequest request) {
+        return ResponseEntity.ok(roomService.updateRoom(id, request));
     }
 
-    // 5. XÓA (DELETE): http://localhost:8080/api/rooms/{id}
     @DeleteMapping("/{id}")
-    public String deleteRoom(@PathVariable Long id) {
-        Room room = roomRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy phòng có ID: " + id));
-        roomRepository.delete(room);
-        return "Đã xóa thành công phòng có ID: " + id;
+    public ResponseEntity<String> deleteRoom(@PathVariable Long id) {
+        roomService.deleteRoom(id);
+        return ResponseEntity.ok("Đã xóa thành công phòng có ID: " + id);
     }
 }
